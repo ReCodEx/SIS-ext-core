@@ -33,7 +33,7 @@ class TestUserUpdater extends TestCase
         $this->sisUser = new SisUser(
             '12345678',
             'ulogin1',
-            'krulis@d3s.mff.cuni.cz',
+            ['krulis@d3s.mff.cuni.cz', 'fiber@d3s.mff.cuni.cz'],
             'Martin',
             'Kruliš',
             'RNDr.',
