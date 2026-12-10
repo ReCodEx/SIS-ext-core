@@ -76,13 +76,13 @@ class UsersPresenter extends BasePresenterWithApi
     }
 
     /**
-     * Fetch SIS user data from our cache of from SIS.
-     * The update (fetching data from SIS API) is done if expiration conditions are met.
+     * Fetch SIS user data (from our cache), optionally refresh local cache from SIS API.
+     * The refresh (fetching data from SIS API) is done if expiration conditions are met.
      * @POST
      * @param string $id of the (ReCodEx) user (associated with SIS user entity)
      * @Param(type="post", name="expiration", validation="numericint", required=false,
-     *        description="Age of cached obj (in days) before they need re-fetching from SIS.
-     *                     No expiration, no refetching is performed.")
+     *        description="Age of cached obj (in days) before they need refreshing from SIS.
+     *                     No expiration (null or missing value), no refresh is performed.")
      */
     public function actionSisUser(string $id)
     {
@@ -136,7 +136,7 @@ class UsersPresenter extends BasePresenterWithApi
     }
 
     /**
-     * Perform the synchronization between our SIS data and ReCodEx.
+     * Perform the synchronization between our (cached) SIS data and ReCodEx.
      * @POST
      * @param string $id of the user being synced with SIS
      */

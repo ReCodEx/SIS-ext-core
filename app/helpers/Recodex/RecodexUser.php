@@ -127,7 +127,7 @@ class RecodexUser
     /**
      * Perform an update of an existing User entity overriding any fields that differ.
      * @param User $user entity to be updated with data from ReCodEx.
-     * @return bool true if anything was changed
+     * @return bool true if something was changed
      * @throws RecodexApiException
      */
     public function updateUser(User $user): bool
