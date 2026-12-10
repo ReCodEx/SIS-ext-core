@@ -42,7 +42,7 @@ class SisUser implements JsonSerializable
      * Primary email (must be one of the emails in allEmails).
      */
     #[ORM\Column(type: 'string')]
-    protected string $email;
+    protected string $email = '';
 
     /**
      * JSON-encoded array of all emails that were loaded from SIS API.
