@@ -23,7 +23,7 @@ class SisUserRecord implements JsonSerializable
 
     private string $titlesAfterName = '';
 
-    private string $email;
+    private array $emails = [];
 
     private bool $student = false;
 
@@ -60,25 +60,38 @@ class SisUserRecord implements JsonSerializable
         $result->firstName = self::getOrThrow($data, 'jmeno');
         $result->lastName = self::getOrThrow($data, 'prijmeni');
         $result->titlesAfterName = $data['titulza'] ?? '';
-        $result->email = $data['osobni_mail'] ?? '';
+        $result->emails = [];
+
+        if (!empty($data['osobni_mail'])) {
+            $result->emails[] = strtolower(trim($data['osobni_mail']));
+        }
 
         $studia = $data['studia'] ?? [];
+
+        // Sort studies by sident (study identifier) in reverse order (newest first)
+        usort($studia, function ($a, $b) {
+            return - ((int)($a['sident'] ?? 0) <=> (int)($b['sident'] ?? 0));
+        });
+
         foreach ($studia as $studium) {
             $sstav = $studium['sstav'] ?? '';
-            $result->student = $result->student || $sstav === 'S' // is studying
+            $isActive = $sstav === 'S' // is studying
                 || $sstav === 'R' // decomposed year
                 || $sstav === 'X' // accepted for studies
                 || $sstav === 'O' // repeating
                 || $sstav === 'D'; // proceeding to termination (but still studying)
 
-            if ($result->student) {
-                if (!$result->email && !empty($studium['smail'])) {
-                    $result->email = $studium['smail'];
+            $result->student = $result->student || $isActive;
+
+            if ($isActive) {
+                $smail = $studium['smail'] ? strtolower(trim($studium['smail'])) :  '';
+                if ($smail && !in_array($smail, $result->emails)) {
+                    $result->emails[] = $smail;
                 }
-                if (!$result->email && !empty($studium['fakultni_mail'])) {
-                    $result->email = $studium['fakultni_mail'];
+                $facultyMail = $studium['fakultni_mail'] ? strtolower(trim($studium['fakultni_mail'])) : '';
+                if ($facultyMail && !in_array($facultyMail, $result->emails)) {
+                    $result->emails[] = $facultyMail;
                 }
-                break; // no need to continue (perf. optimization)
             }
         }
 
@@ -87,7 +100,7 @@ class SisUserRecord implements JsonSerializable
             $result->teacher = $result->teacher || ($ucit['uaktivni'] ?? '') === 'T';
         }
 
-        if (!$result->email) {
+        if (empty($result->emails)) {
             throw new SisException("User $ukco has no email address specified.");
         }
 
@@ -108,7 +121,7 @@ class SisUserRecord implements JsonSerializable
             'firstName' => $this->firstName,
             'lastName' => $this->lastName,
             'titlesAfterName' => $this->titlesAfterName,
-            'email' => $this->email,
+            'emails' => $this->emails,
             'student' => $this->student,
             'teacher' => $this->teacher,
         ];
@@ -123,7 +136,7 @@ class SisUserRecord implements JsonSerializable
         return new SisUser(
             $this->ukco,
             $this->login,
-            $this->email,
+            $this->emails,
             $this->firstName,
             $this->lastName,
             $this->titlesBeforeName,
@@ -131,6 +144,18 @@ class SisUserRecord implements JsonSerializable
             $this->student,
             $this->teacher
         );
+    }
+
+    private static function compareEmailLists(array $a, array $b): bool
+    {
+        if (count($a) !== count($b)) {
+            return false;
+        }
+
+        sort($a);
+        sort($b);
+
+        return $a === $b;
     }
 
     /**
@@ -146,7 +171,6 @@ class SisUserRecord implements JsonSerializable
 
         $props = [
             'login',
-            'email',
             'firstName',
             'lastName',
             'titlesBeforeName',
@@ -162,6 +186,11 @@ class SisUserRecord implements JsonSerializable
                 $user->$setter($this->$prop);
                 $changed = true;
             }
+        }
+
+        if (!self::compareEmailLists($user->getAllEmails(), $this->emails)) {
+            $user->setAllEmails($this->emails);
+            $changed = true;
         }
 
         return $changed;
