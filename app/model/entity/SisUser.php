@@ -59,7 +59,7 @@ class SisUser implements JsonSerializable
     public function __construct(
         string $id,
         string $login,
-        string $email,
+        array $emails,
         string $firstName,
         string $lastName,
         string $titlesBeforeName = '',
@@ -69,7 +69,6 @@ class SisUser implements JsonSerializable
     ) {
         $this->id = $id;
         $this->login = $login;
-        $this->email = $email;
         $this->firstName = $firstName;
         $this->lastName = $lastName;
         $this->titlesBeforeName = $titlesBeforeName;
@@ -78,6 +77,8 @@ class SisUser implements JsonSerializable
         $this->teacher = $teacher;
         $this->createdAt = new DateTime();
         $this->updatedAt = new DateTime();
+
+        $this->setAllEmails($emails);
     }
 
     /*
