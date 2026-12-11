@@ -101,18 +101,19 @@ class TestUsersPresenter extends Tester\TestCase
             $this->presenter,
             'Users',
             'POST',
-            ['action' => 'selectEmail', 'id' => $user->getId(), 'email' => 'student1-alt@example.com']
+            ['action' => 'selectEmail', 'id' => $user->getId()],
+            ['email' => 'student1-alt@example.com']
         );
 
         Assert::count(2, $payload);
         Assert::type(User::class, $payload['user']);
         Assert::type(SisUser::class, $payload['sisUser']);
         Assert::equal($user->getId(), $payload['user']->getId());
-        Assert::equal('student1-alt@example.com', $payload['user']->getEmail());
+        Assert::equal('student1-alt@example.com', $payload['sisUser']->getEmail());
 
         // make sure the change was persisted in the DB
         $this->em->clear();
-        $reloadedUser = $this->presenter->users->findOrThrow($user->getId());
+        $reloadedUser = $this->presenter->sisUsers->get($user->getSisId());
         Assert::equal('student1-alt@example.com', $reloadedUser->getEmail());
     }
 
@@ -128,7 +129,8 @@ class TestUsersPresenter extends Tester\TestCase
                     $this->presenter,
                     'Users',
                     'POST',
-                    ['action' => 'selectEmail', 'id' => $user->getId(), 'email' => 'unknown@example.com']
+                    ['action' => 'selectEmail', 'id' => $user->getId()],
+                    ['email' => 'unknown@example.com']
                 );
             },
             BadRequestException::class
@@ -136,7 +138,7 @@ class TestUsersPresenter extends Tester\TestCase
 
         // make sure the email was not changed
         $this->em->clear();
-        $reloadedUser = $this->presenter->users->findOrThrow($user->getId());
+        $reloadedUser = $this->presenter->sisUsers->get($user->getSisId());
         Assert::equal(PresenterTestHelper::STUDENT1_LOGIN, $reloadedUser->getEmail());
     }
 }
