@@ -5,6 +5,7 @@ namespace App\Model\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use DateTime;
 use JsonSerializable;
+use InvalidArgumentException;
 
 #[ORM\Entity]
 class SisUser implements JsonSerializable
@@ -17,39 +18,48 @@ class SisUser implements JsonSerializable
      */
     #[ORM\Id]
     #[ORM\Column(type: 'string', unique: true)]
-    protected $id;
+    protected string $id;
 
     /**
      * Alphanumerical login generated from name (which is used as alternative login to SIS).
      */
     #[ORM\Column(type: 'string', unique: true, nullable: true)]
-    protected $login = null;
+    protected ?string $login = null;
 
     #[ORM\Column(type: 'string')]
-    protected $titlesBeforeName;
+    protected string $titlesBeforeName;
 
     #[ORM\Column(type: 'string')]
-    protected $firstName;
+    protected string $firstName;
 
     #[ORM\Column(type: 'string')]
-    protected $lastName;
+    protected string $lastName;
 
     #[ORM\Column(type: 'string')]
-    protected $titlesAfterName;
+    protected string $titlesAfterName;
 
+    /**
+     * Primary email (must be one of the emails in allEmails).
+     */
     #[ORM\Column(type: 'string')]
-    protected $email;
+    protected string $email = '';
+
+    /**
+     * JSON-encoded array of all emails that were loaded from SIS API.
+     */
+    #[ORM\Column(type: 'text', length: 65535)]
+    protected string $allEmails;
 
     #[ORM\Column(type: 'boolean')]
-    protected $student = false;
+    protected bool $student = false;
 
     #[ORM\Column(type: 'boolean')]
-    protected $teacher = false;
+    protected bool $teacher = false;
 
     public function __construct(
         string $id,
         string $login,
-        string $email,
+        array $emails,
         string $firstName,
         string $lastName,
         string $titlesBeforeName = '',
@@ -59,7 +69,6 @@ class SisUser implements JsonSerializable
     ) {
         $this->id = $id;
         $this->login = $login;
-        $this->email = $email;
         $this->firstName = $firstName;
         $this->lastName = $lastName;
         $this->titlesBeforeName = $titlesBeforeName;
@@ -68,6 +77,8 @@ class SisUser implements JsonSerializable
         $this->teacher = $teacher;
         $this->createdAt = new DateTime();
         $this->updatedAt = new DateTime();
+
+        $this->setAllEmails($emails);
     }
 
     /*
@@ -146,7 +157,40 @@ class SisUser implements JsonSerializable
 
     public function setEmail(string $email): void
     {
+        if (!in_array($email, $this->getAllEmails())) {
+            throw new InvalidArgumentException("Primary email must be one of the emails in allEmails.");
+        }
         $this->email = $email;
+    }
+
+    public function getAllEmails(): array
+    {
+        $emails = json_decode($this->allEmails, true) ?? [];
+        return is_array($emails) ? $emails : [];
+    }
+
+    /**
+     * Set all emails that were loaded from SIS API.
+     * If the primary email is not in the list, it will be set to the first email in the new list.
+     */
+    public function setAllEmails(array $emails): void
+    {
+        if (!$emails) {
+            throw new InvalidArgumentException("At least one email must be specified.");
+        }
+
+        $emails = array_values($emails);
+        foreach ($emails as $email) {
+            if (!is_string($email) || !$email) {
+                throw new InvalidArgumentException("All emails must be (non-empty) strings.");
+            }
+        }
+
+        $this->allEmails = json_encode($emails);
+
+        if (!$this->email || !in_array($this->email, $emails)) {
+            $this->email = $emails[0] ?? '';
+        }
     }
 
     public function getStudent(): bool
@@ -170,7 +214,6 @@ class SisUser implements JsonSerializable
     }
 
 
-
     // JSON interface
 
     public function jsonSerialize(): mixed
@@ -180,6 +223,7 @@ class SisUser implements JsonSerializable
             'login' => $this->getLogin(),
             'name' => $this->getNameParts(),
             'email' => $this->getEmail(),
+            'allEmails' => $this->getAllEmails(),
             'createdAt' => $this->getCreatedAt()->getTimestamp(),
             'updatedAt' => $this->getUpdatedAt()->getTimestamp(),
         ];
