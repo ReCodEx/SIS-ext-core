@@ -48,6 +48,7 @@ class RouterFactory
         $router = new RouteList();
         $router->add(new GetRoute("$prefix/<id>", "Users:default"));
         $router->add(new PostRoute("$prefix/<id>/sisuser", "Users:sisuser"));
+        $router->add(new PostRoute("$prefix/<id>/email", "Users:selectEmail"));
         $router->add(new PostRoute("$prefix/<id>/sync", "Users:syncSis"));
         return $router;
     }

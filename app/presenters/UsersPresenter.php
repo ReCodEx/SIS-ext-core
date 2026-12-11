@@ -3,6 +3,7 @@
 namespace App\Presenters;
 
 use App\Exceptions\ForbiddenRequestException;
+use App\Exceptions\BadRequestException;
 use App\Model\Entity\UserChangelog;
 use App\Model\Repository\Users;
 use App\Model\Repository\UserChangelogs;
@@ -125,6 +126,36 @@ class UsersPresenter extends BasePresenterWithApi
         }
 
         $this->sendSuccessResponse(['sisUser' => $sisUser, 'updated' => $updated, 'failed' => $failed]);
+    }
+
+    public function checkSelectEmail(string $id, string $email)
+    {
+        $user = $this->users->findOrThrow($id);
+        if (!$this->userAcl->canFetchSis($user)) {
+            throw new ForbiddenRequestException("You do not have permissions to fetch SIS user data.");
+        }
+    }
+
+    /**
+     * Select one of the SIS user's emails to be used as the primary email in ReCodEx.
+     * @POST
+     * @param string $id of the (ReCodEx) user (associated with SIS user entity)
+     * @param string $email to be selected as primary email (must be in allEmails of the SIS user)
+     */
+    public function actionSelectEmail(string $id, string $email)
+    {
+        $user = $this->users->findOrThrow($id);
+        $sisUser = $this->sisUsers->get($user->getSisId());
+        if (!$sisUser) {
+            throw new Exception("SIS user not found for user with ID '$id'.");
+        }
+
+        if (!in_array($email, $sisUser->getAllEmails(), true)) {
+            throw new BadRequestException("Email '$email' is not among the SIS user's emails.");
+        }
+        $user->setEmail($email);
+        $this->users->persist($user);
+        $this->sendSuccessResponse(['user' => $user, 'sisUser' => $sisUser]);
     }
 
     public function checkSyncSis(string $id)
