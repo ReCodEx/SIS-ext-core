@@ -128,7 +128,7 @@ class UsersPresenter extends BasePresenterWithApi
         $this->sendSuccessResponse(['sisUser' => $sisUser, 'updated' => $updated, 'failed' => $failed]);
     }
 
-    public function checkSelectEmail(string $id, string $email)
+    public function checkSelectEmail(string $id)
     {
         $user = $this->users->findOrThrow($id);
         if (!$this->userAcl->canFetchSis($user)) {
@@ -140,9 +140,10 @@ class UsersPresenter extends BasePresenterWithApi
      * Select one of the SIS user's emails to be used as the primary email in ReCodEx.
      * @POST
      * @param string $id of the (ReCodEx) user (associated with SIS user entity)
-     * @param string $email to be selected as primary email (must be in allEmails of the SIS user)
+     * @Param(type="post", name="email", validation="string:4..255", required=true,
+     *        description="The email address to be selected as the primary email.")
      */
-    public function actionSelectEmail(string $id, string $email)
+    public function actionSelectEmail(string $id)
     {
         $user = $this->users->findOrThrow($id);
         $sisUser = $this->sisUsers->get($user->getSisId());
@@ -150,11 +151,13 @@ class UsersPresenter extends BasePresenterWithApi
             throw new Exception("SIS user not found for user with ID '$id'.");
         }
 
+        $email = $this->getRequest()->getPost('email');
         if (!in_array($email, $sisUser->getAllEmails(), true)) {
             throw new BadRequestException("Email '$email' is not among the SIS user's emails.");
         }
-        $user->setEmail($email);
-        $this->users->persist($user);
+
+        $sisUser->setEmail($email);
+        $this->sisUsers->persist($sisUser);
         $this->sendSuccessResponse(['user' => $user, 'sisUser' => $sisUser]);
     }
 
