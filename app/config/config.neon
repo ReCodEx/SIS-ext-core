@@ -73,7 +73,7 @@ acl:
     term: App\Security\ACL\ITermPermissions
     user: App\Security\ACL\IUserPermissions
   policies:
-    _: App\Security\Policies\BasePermissionPolicy
+    GENERIC: App\Security\Policies\BasePermissionPolicy
     event: App\Security\Policies\EventPermissionPolicy
     term: App\Security\Policies\TermPermissionPolicy
     user: App\Security\Policies\UserPermissionPolicy
