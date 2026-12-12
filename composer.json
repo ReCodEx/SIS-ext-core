@@ -32,7 +32,7 @@
         "ext-json": ">=1.7",
         "ext-zip": ">=1.15",
         "firebase/php-jwt": "^7.3",
-        "guzzlehttp/guzzle": "^7.14",
+        "guzzlehttp/guzzle": "^8.7",
         "latte/latte": "^3.1",
         "league/commonmark": "^2.10",
         "nelmio/alice": "^3.17",
