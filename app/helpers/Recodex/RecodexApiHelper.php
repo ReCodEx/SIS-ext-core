@@ -186,10 +186,7 @@ class RecodexApiHelper
         try {
             $response = $this->client->request($method, $url, $options);
         } catch (GuzzleHttp\Exception\ClientException $e) {
-            if ($e->hasResponse()) {
-                return $this->processJsonBody($e->getResponse());
-            }
-            throw new RecodexApiException("HTTP request to ReCodEx API failed: " . $e->getMessage(), $e);
+            return $this->processJsonBody($e->getResponse());
         } catch (GuzzleHttp\Exception\GuzzleException $e) {
             throw new RecodexApiException("HTTP request to ReCodEx API failed: " . $e->getMessage(), $e);
         }
