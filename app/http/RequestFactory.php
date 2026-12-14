@@ -32,7 +32,7 @@ class RequestFactory extends Nette\Http\RequestFactory
         ) {
             $body = file_get_contents('php://input');
             try {
-                $json = $body ? Json::decode($body, Json::FORCE_ARRAY) : [];
+                $json = $body ? json_decode($body, true, 512, JSON_THROW_ON_ERROR) : [];
             } catch (JsonException $e) {
                 throw new BadRequestException("Parsing of the JSON body failed: " . $e->getMessage());
             }
@@ -53,7 +53,7 @@ class RequestFactory extends Nette\Http\RequestFactory
                 $request->getHeaders(),
                 $request->getMethod(),
                 $request->getRemoteAddress(),
-                $request->getRemoteHost(),
+                null, // remote host was deprecated
                 function () {
                     return file_get_contents('php://input');
                 }
