@@ -8,6 +8,10 @@ parameters:
 
   webapp:
     address: "https://your.sis-ext.domain"
+    errorLog:
+      logDirectory: "%appDir%/../log/frontend"
+      maxDailyDetails: 100
+      maxLogSize: 102400  # in KiB
 
   api:
     address: "https://your.sis-ext.domain/api"
@@ -114,6 +118,7 @@ services:
   - App\Helpers\EmailsConfig(%emails%)
 
   # helpers
+  - App\Helpers\FrontendLogger(%webapp.errorLog%)
   - App\Helpers\NamingHelper
   - App\Helpers\RecodexApiHelper(%recodex%)
   - App\Helpers\SisHelper(%sis%)
