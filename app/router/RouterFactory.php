@@ -24,7 +24,7 @@ class RouterFactory
     {
         $router = new RouteList();
 
-        $router->add(new Route('', "Default:default"));
+        $router->add(new Route('frontend-error', "Default:logFrontendError"));
 
         $router->add(self::createLoginRoutes("login"));
         $router->add(self::createUsersRoutes("users"));
