@@ -2,11 +2,10 @@
 
 namespace App;
 
-use Nette;
 use Nette\Http\Request;
-use Nette\Utils\Json;
-use Nette\Utils\JsonException;
 use App\Exceptions\BadRequestException;
+use JsonException;
+use Nette;
 
 /**
  * Request factory responsible for creating HTTP request object wrappers.
